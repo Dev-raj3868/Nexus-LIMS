@@ -1,6 +1,7 @@
 import { NavLink } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import nexusLogo from "@/assets/nexus-logo.jpg";
+import { useAuth } from "@/hooks/useAuth";
 import {
   LayoutDashboard,
   Users,
@@ -25,6 +26,15 @@ const navItems = [
 ];
 
 const Sidebar = () => {
+  const { user, signOut } = useAuth();
+
+  const handleSignOut = async () => {
+    await signOut();
+  };
+
+  const userInitials = user?.email?.substring(0, 2).toUpperCase() || "U";
+  const userName = user?.user_metadata?.full_name || user?.email?.split("@")[0] || "User";
+
   return (
     <aside className="w-64 h-screen bg-card border-r border-sidebar-border flex flex-col sticky top-0">
       {/* Logo */}
@@ -66,20 +76,20 @@ const Sidebar = () => {
       <div className="p-4 border-t border-sidebar-border">
         <div className="flex items-center gap-3 px-4 py-3 mb-2">
           <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center">
-            <span className="text-sm font-semibold text-primary">AD</span>
+            <span className="text-sm font-semibold text-primary">{userInitials}</span>
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-foreground truncate">Admin User</p>
-            <p className="text-xs text-muted-foreground truncate">admin@nexus.com</p>
+            <p className="text-sm font-medium text-foreground truncate">{userName}</p>
+            <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
           </div>
         </div>
-        <NavLink
-          to="/"
-          className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-all duration-200"
+        <button
+          onClick={handleSignOut}
+          className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-all duration-200"
         >
           <LogOut className="w-5 h-5" />
           Sign Out
-        </NavLink>
+        </button>
       </div>
     </aside>
   );

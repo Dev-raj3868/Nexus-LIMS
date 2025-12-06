@@ -14,7 +14,157 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      bookings: {
+        Row: {
+          amount_paid: number | null
+          booking_id: string
+          created_at: string
+          due_bill: number | null
+          id: string
+          patient_id: string
+          payment_method: string
+          payment_status: string
+          total_bill: number
+          total_clinic_cut: number | null
+          total_discount: number | null
+          updated_at: string
+        }
+        Insert: {
+          amount_paid?: number | null
+          booking_id: string
+          created_at?: string
+          due_bill?: number | null
+          id?: string
+          patient_id: string
+          payment_method?: string
+          payment_status?: string
+          total_bill: number
+          total_clinic_cut?: number | null
+          total_discount?: number | null
+          updated_at?: string
+        }
+        Update: {
+          amount_paid?: number | null
+          booking_id?: string
+          created_at?: string
+          due_bill?: number | null
+          id?: string
+          patient_id?: string
+          payment_method?: string
+          payment_status?: string
+          total_bill?: number
+          total_clinic_cut?: number | null
+          total_discount?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookings_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      patients: {
+        Row: {
+          address: string
+          age: number
+          appointment_id: string | null
+          created_at: string
+          gender: string
+          id: string
+          is_member: boolean | null
+          patient_id: string
+          patient_name: string
+          phone_number: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          address: string
+          age: number
+          appointment_id?: string | null
+          created_at?: string
+          gender: string
+          id?: string
+          is_member?: boolean | null
+          patient_id: string
+          patient_name: string
+          phone_number: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address?: string
+          age?: number
+          appointment_id?: string | null
+          created_at?: string
+          gender?: string
+          id?: string
+          is_member?: boolean | null
+          patient_id?: string
+          patient_name?: string
+          phone_number?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      tests: {
+        Row: {
+          clinic_cut: number | null
+          created_at: string
+          discount_amount: number | null
+          discount_percent: number | null
+          doctor_payment: number | null
+          id: string
+          patient_id: string
+          price: number
+          referral_doctor: string | null
+          sub_group: string
+          test_date: string
+          test_name: string
+        }
+        Insert: {
+          clinic_cut?: number | null
+          created_at?: string
+          discount_amount?: number | null
+          discount_percent?: number | null
+          doctor_payment?: number | null
+          id?: string
+          patient_id: string
+          price: number
+          referral_doctor?: string | null
+          sub_group: string
+          test_date?: string
+          test_name: string
+        }
+        Update: {
+          clinic_cut?: number | null
+          created_at?: string
+          discount_amount?: number | null
+          discount_percent?: number | null
+          doctor_payment?: number | null
+          id?: string
+          patient_id?: string
+          price?: number
+          referral_doctor?: string | null
+          sub_group?: string
+          test_date?: string
+          test_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tests_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
