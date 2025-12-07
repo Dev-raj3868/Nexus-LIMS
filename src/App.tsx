@@ -2,12 +2,16 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import Patients from "./pages/Patients";
+import PatientsCreate from "./pages/patients/PatientsCreate";
+import PatientsExisting from "./pages/patients/PatientsExisting";
+import TestsCreate from "./pages/tests/TestsCreate";
+import TestsGet from "./pages/tests/TestsGet";
 import DashboardLayout from "./components/layout/DashboardLayout";
 import NotFound from "./pages/NotFound";
 
@@ -26,7 +30,11 @@ const App = () => (
             <Route path="/dashboard" element={<DashboardLayout />}>
               <Route index element={<Dashboard />} />
               <Route path="patients" element={<Patients />} />
-              <Route path="tests" element={<Dashboard />} />
+              <Route path="patients/create" element={<PatientsCreate />} />
+              <Route path="patients/existing" element={<PatientsExisting />} />
+              <Route path="tests" element={<Navigate to="/dashboard/tests/create" replace />} />
+              <Route path="tests/create" element={<TestsCreate />} />
+              <Route path="tests/get" element={<TestsGet />} />
               <Route path="reports" element={<Dashboard />} />
               <Route path="billing" element={<Dashboard />} />
               <Route path="analytics" element={<Dashboard />} />

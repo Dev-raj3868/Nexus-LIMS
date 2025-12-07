@@ -1,4 +1,5 @@
-import { NavLink } from "react-router-dom";
+import { useState } from "react";
+import { NavLink, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import nexusLogo from "@/assets/nexus-logo.jpg";
 import { useAuth } from "@/hooks/useAuth";
@@ -12,12 +13,52 @@ import {
   TestTube,
   Receipt,
   BarChart3,
+  ChevronDown,
+  ChevronUp,
+  UserPlus,
+  Search,
+  PlusCircle,
+  FileSearch,
 } from "lucide-react";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 
-const navItems = [
+interface SubItem {
+  label: string;
+  path: string;
+  icon: React.ElementType;
+}
+
+interface NavItem {
+  icon: React.ElementType;
+  label: string;
+  path: string;
+  subItems?: SubItem[];
+}
+
+const navItems: NavItem[] = [
   { icon: LayoutDashboard, label: "Dashboard", path: "/dashboard" },
-  { icon: Users, label: "Patients", path: "/dashboard/patients" },
-  { icon: TestTube, label: "Tests", path: "/dashboard/tests" },
+  { 
+    icon: Users, 
+    label: "Patients", 
+    path: "/dashboard/patients",
+    subItems: [
+      { label: "Create New Profile", path: "/dashboard/patients/create", icon: UserPlus },
+      { label: "Existing Patient", path: "/dashboard/patients/existing", icon: Search },
+    ]
+  },
+  { 
+    icon: TestTube, 
+    label: "Tests", 
+    path: "/dashboard/tests",
+    subItems: [
+      { label: "Create", path: "/dashboard/tests/create", icon: PlusCircle },
+      { label: "Get", path: "/dashboard/tests/get", icon: FileSearch },
+    ]
+  },
   { icon: FileText, label: "Reports", path: "/dashboard/reports" },
   { icon: Receipt, label: "Billing", path: "/dashboard/billing" },
   { icon: BarChart3, label: "Analytics", path: "/dashboard/analytics" },
@@ -27,9 +68,24 @@ const navItems = [
 
 const Sidebar = () => {
   const { user, signOut } = useAuth();
+  const location = useLocation();
+  const [openMenus, setOpenMenus] = useState<string[]>([]);
 
   const handleSignOut = async () => {
     await signOut();
+  };
+
+  const toggleMenu = (path: string) => {
+    setOpenMenus(prev => 
+      prev.includes(path) 
+        ? prev.filter(p => p !== path)
+        : [...prev, path]
+    );
+  };
+
+  const isSubItemActive = (item: NavItem) => {
+    if (!item.subItems) return false;
+    return item.subItems.some(sub => location.pathname === sub.path);
   };
 
   const userInitials = user?.email?.substring(0, 2).toUpperCase() || "U";
@@ -53,22 +109,70 @@ const Sidebar = () => {
       {/* Navigation */}
       <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
         {navItems.map((item) => (
-          <NavLink
-            key={item.path}
-            to={item.path}
-            end={item.path === "/dashboard"}
-            className={({ isActive }) =>
-              cn(
-                "flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200",
-                isActive
-                  ? "bg-sidebar-accent text-sidebar-accent-foreground shadow-soft"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
-              )
-            }
-          >
-            <item.icon className="w-5 h-5" />
-            {item.label}
-          </NavLink>
+          item.subItems ? (
+            <Collapsible 
+              key={item.path}
+              open={openMenus.includes(item.path) || isSubItemActive(item)}
+              onOpenChange={() => toggleMenu(item.path)}
+            >
+              <CollapsibleTrigger className="w-full">
+                <div
+                  className={cn(
+                    "flex items-center justify-between px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200",
+                    isSubItemActive(item)
+                      ? "bg-sidebar-accent text-sidebar-accent-foreground shadow-soft"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  )}
+                >
+                  <div className="flex items-center gap-3">
+                    <item.icon className="w-5 h-5" />
+                    {item.label}
+                  </div>
+                  {(openMenus.includes(item.path) || isSubItemActive(item)) ? (
+                    <ChevronUp className="w-4 h-4" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4" />
+                  )}
+                </div>
+              </CollapsibleTrigger>
+              <CollapsibleContent className="pl-4 mt-1 space-y-1">
+                {item.subItems.map((subItem) => (
+                  <NavLink
+                    key={subItem.path}
+                    to={subItem.path}
+                    className={({ isActive }) =>
+                      cn(
+                        "flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-200",
+                        isActive
+                          ? "bg-primary/10 text-primary"
+                          : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                      )
+                    }
+                  >
+                    <subItem.icon className="w-4 h-4" />
+                    {subItem.label}
+                  </NavLink>
+                ))}
+              </CollapsibleContent>
+            </Collapsible>
+          ) : (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              end={item.path === "/dashboard"}
+              className={({ isActive }) =>
+                cn(
+                  "flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200",
+                  isActive
+                    ? "bg-sidebar-accent text-sidebar-accent-foreground shadow-soft"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                )
+              }
+            >
+              <item.icon className="w-5 h-5" />
+              {item.label}
+            </NavLink>
+          )
         ))}
       </nav>
 
