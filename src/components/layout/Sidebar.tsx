@@ -8,10 +8,8 @@ import {
   Users,
   FileText,
   ClipboardList,
-  Settings,
   LogOut,
   TestTube,
-  Receipt,
   BarChart3,
   ChevronDown,
   ChevronUp,
@@ -71,11 +69,9 @@ const navItems: NavItem[] = [
     ]
   },
   { icon: FileText, label: "Reports", path: "/dashboard/reports" },
-  { icon: Receipt, label: "Billing", path: "/dashboard/billing" },
   { icon: BarChart3, label: "Analytics", path: "/dashboard/analytics" },
   { icon: Package, label: "Inventory", path: "/dashboard/inventory" },
   { icon: ClipboardList, label: "Templates", path: "/dashboard/templates" },
-  { icon: Settings, label: "Settings", path: "/dashboard/settings" },
 ];
 
 const Sidebar = () => {

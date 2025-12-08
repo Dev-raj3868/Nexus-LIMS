@@ -67,6 +67,108 @@ export type Database = {
           },
         ]
       }
+      diagnostics_costing: {
+        Row: {
+          clinic_cut_percent: number | null
+          created_at: string
+          doctor_cut_amount: number | null
+          doctor_cut_percent: number | null
+          id: string
+          item_code: string | null
+          member_discount_percent: number | null
+          non_member_discount_percent: number | null
+          price: number
+          sub_group: string
+          test_group: string
+          test_name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          clinic_cut_percent?: number | null
+          created_at?: string
+          doctor_cut_amount?: number | null
+          doctor_cut_percent?: number | null
+          id?: string
+          item_code?: string | null
+          member_discount_percent?: number | null
+          non_member_discount_percent?: number | null
+          price?: number
+          sub_group: string
+          test_group: string
+          test_name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          clinic_cut_percent?: number | null
+          created_at?: string
+          doctor_cut_amount?: number | null
+          doctor_cut_percent?: number | null
+          id?: string
+          item_code?: string | null
+          member_discount_percent?: number | null
+          non_member_discount_percent?: number | null
+          price?: number
+          sub_group?: string
+          test_group?: string
+          test_name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      inventory: {
+        Row: {
+          category: string
+          created_at: string
+          expiry_date: string | null
+          id: string
+          item_code: string | null
+          item_name: string
+          min_stock_level: number | null
+          quantity: number
+          status: string | null
+          supplier: string | null
+          unit: string | null
+          unit_price: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          expiry_date?: string | null
+          id?: string
+          item_code?: string | null
+          item_name: string
+          min_stock_level?: number | null
+          quantity?: number
+          status?: string | null
+          supplier?: string | null
+          unit?: string | null
+          unit_price?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          expiry_date?: string | null
+          id?: string
+          item_code?: string | null
+          item_name?: string
+          min_stock_level?: number | null
+          quantity?: number
+          status?: string | null
+          supplier?: string | null
+          unit?: string | null
+          unit_price?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       patients: {
         Row: {
           address: string

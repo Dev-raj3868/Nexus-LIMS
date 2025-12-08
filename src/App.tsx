@@ -43,11 +43,9 @@ const App = () => (
               <Route path="diagnostics/create" element={<DiagnosticsCreate />} />
               <Route path="diagnostics/get" element={<DiagnosticsGet />} />
               <Route path="reports" element={<Dashboard />} />
-              <Route path="billing" element={<Dashboard />} />
               <Route path="analytics" element={<Analytics />} />
               <Route path="inventory" element={<Inventory />} />
               <Route path="templates" element={<Dashboard />} />
-              <Route path="settings" element={<Dashboard />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>
