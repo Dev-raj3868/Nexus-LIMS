@@ -19,6 +19,8 @@ import {
   Search,
   PlusCircle,
   FileSearch,
+  Package,
+  IndianRupee,
 } from "lucide-react";
 import {
   Collapsible,
@@ -59,9 +61,19 @@ const navItems: NavItem[] = [
       { label: "Get", path: "/dashboard/tests/get", icon: FileSearch },
     ]
   },
+  { 
+    icon: IndianRupee, 
+    label: "Diagnostics", 
+    path: "/dashboard/diagnostics",
+    subItems: [
+      { label: "Create", path: "/dashboard/diagnostics/create", icon: PlusCircle },
+      { label: "Get", path: "/dashboard/diagnostics/get", icon: FileSearch },
+    ]
+  },
   { icon: FileText, label: "Reports", path: "/dashboard/reports" },
   { icon: Receipt, label: "Billing", path: "/dashboard/billing" },
   { icon: BarChart3, label: "Analytics", path: "/dashboard/analytics" },
+  { icon: Package, label: "Inventory", path: "/dashboard/inventory" },
   { icon: ClipboardList, label: "Templates", path: "/dashboard/templates" },
   { icon: Settings, label: "Settings", path: "/dashboard/settings" },
 ];
