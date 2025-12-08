@@ -12,6 +12,10 @@ import PatientsCreate from "./pages/patients/PatientsCreate";
 import PatientsExisting from "./pages/patients/PatientsExisting";
 import TestsCreate from "./pages/tests/TestsCreate";
 import TestsGet from "./pages/tests/TestsGet";
+import DiagnosticsCreate from "./pages/costing/DiagnosticsCreate";
+import DiagnosticsGet from "./pages/costing/DiagnosticsGet";
+import Analytics from "./pages/Analytics";
+import Inventory from "./pages/Inventory";
 import DashboardLayout from "./components/layout/DashboardLayout";
 import NotFound from "./pages/NotFound";
 
@@ -35,9 +39,13 @@ const App = () => (
               <Route path="tests" element={<Navigate to="/dashboard/tests/create" replace />} />
               <Route path="tests/create" element={<TestsCreate />} />
               <Route path="tests/get" element={<TestsGet />} />
+              <Route path="diagnostics" element={<Navigate to="/dashboard/diagnostics/create" replace />} />
+              <Route path="diagnostics/create" element={<DiagnosticsCreate />} />
+              <Route path="diagnostics/get" element={<DiagnosticsGet />} />
               <Route path="reports" element={<Dashboard />} />
               <Route path="billing" element={<Dashboard />} />
-              <Route path="analytics" element={<Dashboard />} />
+              <Route path="analytics" element={<Analytics />} />
+              <Route path="inventory" element={<Inventory />} />
               <Route path="templates" element={<Dashboard />} />
               <Route path="settings" element={<Dashboard />} />
             </Route>
