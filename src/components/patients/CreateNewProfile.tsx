@@ -13,12 +13,42 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "sonner";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, Trash2 } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useNavigate } from "react-router-dom";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+
+interface PatientEntry {
+  id: string;
+  name: string;
+  gender: string;
+  age: string;
+  contact: string;
+  address: string;
+}
+
+interface ClinicEntry {
+  id: string;
+  membershipId: string;
+  startDate: string;
+  endDate: string;
+  isMember: boolean;
+}
+
+interface HealthEntry {
+  id: string;
+  chronicDisease: string;
+}
 
 const CreateNewProfile = () => {
   const { user } = useAuth();
@@ -40,6 +70,75 @@ const CreateNewProfile = () => {
 
   // Health Details
   const [chronicDisease, setChronicDisease] = useState("");
+
+  // Table entries
+  const [patientEntries, setPatientEntries] = useState<PatientEntry[]>([]);
+  const [clinicEntries, setClinicEntries] = useState<ClinicEntry[]>([]);
+  const [healthEntries, setHealthEntries] = useState<HealthEntry[]>([]);
+
+  const handleAddPatientDetails = () => {
+    if (!patientName || !gender || !age || !contactNumber || !address) {
+      toast.error("Please fill all patient details fields");
+      return;
+    }
+    const newEntry: PatientEntry = {
+      id: crypto.randomUUID(),
+      name: patientName,
+      gender,
+      age,
+      contact: contactNumber,
+      address,
+    };
+    setPatientEntries([...patientEntries, newEntry]);
+    setPatientName("");
+    setGender("");
+    setAge("");
+    setContactNumber("");
+    setAddress("");
+    toast.success("Patient details added");
+  };
+
+  const handleAddClinicDetails = () => {
+    const newEntry: ClinicEntry = {
+      id: crypto.randomUUID(),
+      membershipId: membershipId || "N/A",
+      startDate: membershipStartDate ? format(membershipStartDate, "dd-MM-yyyy") : "N/A",
+      endDate: membershipEndDate ? format(membershipEndDate, "dd-MM-yyyy") : "N/A",
+      isMember,
+    };
+    setClinicEntries([...clinicEntries, newEntry]);
+    setMembershipId("");
+    setMembershipStartDate(undefined);
+    setMembershipEndDate(undefined);
+    setIsMember(false);
+    toast.success("Clinic details added");
+  };
+
+  const handleAddHealthDetails = () => {
+    if (!chronicDisease) {
+      toast.error("Please enter chronic disease details");
+      return;
+    }
+    const newEntry: HealthEntry = {
+      id: crypto.randomUUID(),
+      chronicDisease,
+    };
+    setHealthEntries([...healthEntries, newEntry]);
+    setChronicDisease("");
+    toast.success("Health details added");
+  };
+
+  const removePatientEntry = (id: string) => {
+    setPatientEntries(patientEntries.filter((e) => e.id !== id));
+  };
+
+  const removeClinicEntry = (id: string) => {
+    setClinicEntries(clinicEntries.filter((e) => e.id !== id));
+  };
+
+  const removeHealthEntry = (id: string) => {
+    setHealthEntries(healthEntries.filter((e) => e.id !== id));
+  };
 
   const generatePatientId = () => {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -140,7 +239,13 @@ const CreateNewProfile = () => {
         <div className="space-y-4">
           <div className="flex items-center gap-2">
             <h3 className="text-sm font-semibold text-foreground">Patient Details</h3>
-            <span className="text-sm text-primary cursor-pointer hover:underline">Add</span>
+            <Button 
+              variant="link" 
+              className="text-sm text-primary p-0 h-auto"
+              onClick={handleAddPatientDetails}
+            >
+              Add
+            </Button>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -203,13 +308,58 @@ const CreateNewProfile = () => {
               className="bg-background mt-2"
             />
           </div>
+
+          {/* Patient Details Table */}
+          {patientEntries.length > 0 && (
+            <div className="mt-4 border border-border rounded-lg overflow-hidden">
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-muted/50">
+                    <TableHead>Name</TableHead>
+                    <TableHead>Gender</TableHead>
+                    <TableHead>Age</TableHead>
+                    <TableHead>Contact</TableHead>
+                    <TableHead>Address</TableHead>
+                    <TableHead className="w-12"></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {patientEntries.map((entry) => (
+                    <TableRow key={entry.id}>
+                      <TableCell>{entry.name}</TableCell>
+                      <TableCell className="capitalize">{entry.gender}</TableCell>
+                      <TableCell>{entry.age}</TableCell>
+                      <TableCell>{entry.contact}</TableCell>
+                      <TableCell>{entry.address}</TableCell>
+                      <TableCell>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-destructive hover:text-destructive"
+                          onClick={() => removePatientEntry(entry.id)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
         </div>
 
         {/* Patient Clinic Details Section */}
         <div className="space-y-4">
           <div className="flex items-center gap-2">
             <h3 className="text-sm font-semibold text-foreground">Patient Clinic Details</h3>
-            <span className="text-sm text-primary cursor-pointer hover:underline">Add</span>
+            <Button 
+              variant="link" 
+              className="text-sm text-primary p-0 h-auto"
+              onClick={handleAddClinicDetails}
+            >
+              Add
+            </Button>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -289,13 +439,63 @@ const CreateNewProfile = () => {
               Member
             </span>
           </div>
+
+          {/* Clinic Details Table */}
+          {clinicEntries.length > 0 && (
+            <div className="mt-4 border border-border rounded-lg overflow-hidden">
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-muted/50">
+                    <TableHead>Membership ID</TableHead>
+                    <TableHead>Start Date</TableHead>
+                    <TableHead>End Date</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="w-12"></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {clinicEntries.map((entry) => (
+                    <TableRow key={entry.id}>
+                      <TableCell>{entry.membershipId}</TableCell>
+                      <TableCell>{entry.startDate}</TableCell>
+                      <TableCell>{entry.endDate}</TableCell>
+                      <TableCell>
+                        <span className={cn(
+                          "px-2 py-1 rounded-full text-xs font-medium",
+                          entry.isMember ? "bg-green-soft text-green-700" : "bg-muted text-muted-foreground"
+                        )}>
+                          {entry.isMember ? "Member" : "Non-Member"}
+                        </span>
+                      </TableCell>
+                      <TableCell>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-destructive hover:text-destructive"
+                          onClick={() => removeClinicEntry(entry.id)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
         </div>
 
         {/* Patient Health Details Section */}
         <div className="space-y-4">
           <div className="flex items-center gap-2">
             <h3 className="text-sm font-semibold text-foreground">Patient Health Details</h3>
-            <span className="text-sm text-primary cursor-pointer hover:underline">Add</span>
+            <Button 
+              variant="link" 
+              className="text-sm text-primary p-0 h-auto"
+              onClick={handleAddHealthDetails}
+            >
+              Add
+            </Button>
           </div>
           
           <div className="max-w-xs">
@@ -308,6 +508,37 @@ const CreateNewProfile = () => {
               className="bg-muted/50 mt-2"
             />
           </div>
+
+          {/* Health Details Table */}
+          {healthEntries.length > 0 && (
+            <div className="mt-4 border border-border rounded-lg overflow-hidden">
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-muted/50">
+                    <TableHead>Chronic Disease</TableHead>
+                    <TableHead className="w-12"></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {healthEntries.map((entry) => (
+                    <TableRow key={entry.id}>
+                      <TableCell>{entry.chronicDisease}</TableCell>
+                      <TableCell>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-destructive hover:text-destructive"
+                          onClick={() => removeHealthEntry(entry.id)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
         </div>
       </div>
 
