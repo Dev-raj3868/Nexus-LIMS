@@ -13,11 +13,40 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "sonner";
-import { CalendarIcon, Search } from "lucide-react";
+import { CalendarIcon, Search, Trash2 } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+
+interface PatientEntry {
+  id: string;
+  phoneNumber: string;
+  patientName: string;
+  gender: string;
+  age: string;
+  address: string;
+  appointmentId: string;
+}
+
+interface PaymentEntry {
+  id: string;
+  amountPaid: string;
+  totalDiscount: string;
+  totalBill: string;
+  totalClinicCut: string;
+  dueBill: string;
+  paymentMethod: string;
+  paymentStatus: string;
+}
 
 const TestsCreate = () => {
   const { user } = useAuth();
@@ -54,8 +83,76 @@ const TestsCreate = () => {
   const [paymentMethod, setPaymentMethod] = useState("cash");
   const [paymentStatus, setPaymentStatus] = useState("pending");
 
-  // Tests list
+  // Lists
   const [tests, setTests] = useState<any[]>([]);
+  const [patientEntries, setPatientEntries] = useState<PatientEntry[]>([]);
+  const [paymentEntries, setPaymentEntries] = useState<PaymentEntry[]>([]);
+
+  const addPatientEntry = () => {
+    if (!phoneNumber || !patientName || !gender || !age || !address) {
+      toast.error("Please fill all required patient fields");
+      return;
+    }
+    const entry: PatientEntry = {
+      id: crypto.randomUUID(),
+      phoneNumber,
+      patientName,
+      gender,
+      age,
+      address,
+      appointmentId,
+    };
+    setPatientEntries([...patientEntries, entry]);
+    if (!isExistingPatient) {
+      setPhoneNumber("");
+      setPatientName("");
+      setGender("");
+      setAge("");
+      setAddress("");
+      setAppointmentId("");
+    }
+    toast.success("Patient info added");
+  };
+
+  const removePatientEntry = (id: string) => {
+    setPatientEntries(patientEntries.filter((e) => e.id !== id));
+  };
+
+  const addPaymentEntry = () => {
+    if (tests.length === 0) {
+      toast.error("Please add at least one test first");
+      return;
+    }
+    const entry: PaymentEntry = {
+      id: crypto.randomUUID(),
+      amountPaid,
+      totalDiscount,
+      totalBill,
+      totalClinicCut,
+      dueBill,
+      paymentMethod,
+      paymentStatus,
+    };
+    setPaymentEntries([...paymentEntries, entry]);
+    toast.success("Payment info added");
+  };
+
+  const removePaymentEntry = (id: string) => {
+    setPaymentEntries(paymentEntries.filter((e) => e.id !== id));
+  };
+
+  const removeTest = (index: number) => {
+    const updatedTests = tests.filter((_, i) => i !== index);
+    setTests(updatedTests);
+    // Recalculate totals
+    const total = updatedTests.reduce((sum, t) => sum + t.price, 0);
+    const discount = updatedTests.reduce((sum, t) => sum + t.discount_amount, 0);
+    const clinic = updatedTests.reduce((sum, t) => sum + t.clinic_cut, 0);
+    setTotalBill(total.toFixed(2));
+    setTotalDiscount(discount.toFixed(2));
+    setTotalClinicCut(clinic.toFixed(2));
+    setDueBill((total - parseFloat(amountPaid || "0")).toFixed(2));
+  };
 
   const searchPatient = async () => {
     if (!phoneNumber) {
@@ -299,7 +396,7 @@ const TestsCreate = () => {
           <div className="space-y-4">
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-semibold text-foreground">Patient Information</h3>
-              <span className="text-sm text-primary cursor-pointer hover:underline">Add</span>
+              <Button variant="link" className="text-sm text-primary p-0 h-auto" onClick={addPatientEntry}>Add</Button>
             </div>
 
             <div className="grid grid-cols-5 gap-4">
@@ -384,6 +481,41 @@ const TestsCreate = () => {
                 className="bg-background mt-2"
               />
             </div>
+
+            {patientEntries.length > 0 && (
+              <div className="mt-4 border border-border rounded-lg overflow-hidden">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="bg-muted/50">
+                      <TableHead>Phone</TableHead>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Gender</TableHead>
+                      <TableHead>Age</TableHead>
+                      <TableHead>Address</TableHead>
+                      <TableHead>Appt ID</TableHead>
+                      <TableHead className="w-12"></TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {patientEntries.map((entry) => (
+                      <TableRow key={entry.id}>
+                        <TableCell>{entry.phoneNumber}</TableCell>
+                        <TableCell>{entry.patientName}</TableCell>
+                        <TableCell className="capitalize">{entry.gender}</TableCell>
+                        <TableCell>{entry.age}</TableCell>
+                        <TableCell>{entry.address}</TableCell>
+                        <TableCell>{entry.appointmentId || "N/A"}</TableCell>
+                        <TableCell>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => removePatientEntry(entry.id)}>
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
           </div>
 
           {/* Test Information */}
@@ -524,13 +656,37 @@ const TestsCreate = () => {
             </div>
 
             {tests.length > 0 && (
-              <div className="mt-4 p-4 bg-muted/30 rounded-lg">
-                <h4 className="text-sm font-medium mb-2">Added Tests:</h4>
-                {tests.map((test, index) => (
-                  <div key={index} className="text-sm text-muted-foreground">
-                    {test.test_name} - ₹{test.price}
-                  </div>
-                ))}
+              <div className="mt-4 border border-border rounded-lg overflow-hidden">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="bg-muted/50">
+                      <TableHead>Sub Group</TableHead>
+                      <TableHead>Test Name</TableHead>
+                      <TableHead>Price</TableHead>
+                      <TableHead>Discount</TableHead>
+                      <TableHead>Clinic Cut</TableHead>
+                      <TableHead>Doctor</TableHead>
+                      <TableHead className="w-12"></TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {tests.map((test, index) => (
+                      <TableRow key={index}>
+                        <TableCell className="capitalize">{test.sub_group}</TableCell>
+                        <TableCell>{test.test_name}</TableCell>
+                        <TableCell>₹{test.price}</TableCell>
+                        <TableCell>₹{test.discount_amount}</TableCell>
+                        <TableCell>₹{test.clinic_cut}</TableCell>
+                        <TableCell>{test.referral_doctor || "N/A"}</TableCell>
+                        <TableCell>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => removeTest(index)}>
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
               </div>
             )}
           </div>
@@ -539,7 +695,7 @@ const TestsCreate = () => {
           <div className="space-y-4">
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-semibold text-foreground">Payment Information</h3>
-              <span className="text-sm text-primary cursor-pointer hover:underline">Add</span>
+              <Button variant="link" className="text-sm text-primary p-0 h-auto" onClick={addPaymentEntry}>Add</Button>
             </div>
 
             <div className="grid grid-cols-5 gap-4">
@@ -607,6 +763,43 @@ const TestsCreate = () => {
                 </Select>
               </div>
             </div>
+
+            {paymentEntries.length > 0 && (
+              <div className="mt-4 border border-border rounded-lg overflow-hidden">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="bg-muted/50">
+                      <TableHead>Amount Paid</TableHead>
+                      <TableHead>Total Bill</TableHead>
+                      <TableHead>Total Discount</TableHead>
+                      <TableHead>Clinic Cut</TableHead>
+                      <TableHead>Due Bill</TableHead>
+                      <TableHead>Method</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead className="w-12"></TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {paymentEntries.map((entry) => (
+                      <TableRow key={entry.id}>
+                        <TableCell>₹{entry.amountPaid}</TableCell>
+                        <TableCell>₹{entry.totalBill}</TableCell>
+                        <TableCell>₹{entry.totalDiscount}</TableCell>
+                        <TableCell>₹{entry.totalClinicCut}</TableCell>
+                        <TableCell>₹{entry.dueBill}</TableCell>
+                        <TableCell className="capitalize">{entry.paymentMethod}</TableCell>
+                        <TableCell className="capitalize">{entry.paymentStatus}</TableCell>
+                        <TableCell>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => removePaymentEntry(entry.id)}>
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
           </div>
         </div>
 

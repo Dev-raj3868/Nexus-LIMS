@@ -12,11 +12,35 @@ import {
 } from "@/components/ui/select";
 import { IndianRupee, Plus, Trash2 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
+import { toast } from "sonner";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 interface DoctorCut {
   id: string;
   doctor: string;
   cut: string;
+}
+
+interface DiagnosticsEntry {
+  id: string;
+  testName: string;
+  testGroup: string;
+  subGroup: string;
+  price: string;
+  description: string;
+  inMemDisc: string;
+  inSenDisc: string;
+  otherMemDisc: string;
+  otherLabDisc: string;
+  remark: string;
+  defaultCut: string;
 }
 
 const DiagnosticsCreate = () => {
@@ -37,6 +61,8 @@ const DiagnosticsCreate = () => {
   const [doctorCuts, setDoctorCuts] = useState<DoctorCut[]>([
     { id: "1", doctor: "", cut: "" },
   ]);
+
+  const [diagnosticsEntries, setDiagnosticsEntries] = useState<DiagnosticsEntry[]>([]);
 
   const handleInputChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -59,9 +85,40 @@ const DiagnosticsCreate = () => {
     );
   };
 
+  const addDiagnosticsEntry = () => {
+    if (!formData.testName || !formData.testGroup || !formData.subGroup || !formData.price) {
+      toast.error("Please fill all required fields (Test Name, Group, Sub Group, Price)");
+      return;
+    }
+    const entry: DiagnosticsEntry = {
+      id: crypto.randomUUID(),
+      ...formData,
+    };
+    setDiagnosticsEntries([...diagnosticsEntries, entry]);
+    setFormData({
+      testName: "",
+      testGroup: "",
+      subGroup: "",
+      price: "",
+      description: "",
+      inMemDisc: "",
+      inSenDisc: "",
+      otherMemDisc: "",
+      otherLabDisc: "",
+      remark: "",
+      defaultCut: "",
+    });
+    toast.success("Diagnostics costing added");
+  };
+
+  const removeDiagnosticsEntry = (id: string) => {
+    setDiagnosticsEntries(diagnosticsEntries.filter((e) => e.id !== id));
+  };
+
   const handleSave = () => {
     console.log("Form Data:", formData);
     console.log("Doctor Cuts:", doctorCuts);
+    console.log("Diagnostics Entries:", diagnosticsEntries);
   };
 
   return (
@@ -87,9 +144,9 @@ const DiagnosticsCreate = () => {
             <div className="flex items-center gap-3 mb-4">
               <h3 className="font-semibold text-foreground">Diagnostics Costing Details</h3>
               <Button
-                variant="ghost"
-                size="sm"
+                variant="link"
                 className="text-primary hover:text-primary/80 p-0 h-auto"
+                onClick={addDiagnosticsEntry}
               >
                 Add
               </Button>
@@ -225,6 +282,47 @@ const DiagnosticsCreate = () => {
                 />
               </div>
             </div>
+
+            {/* Diagnostics Entries Table */}
+            {diagnosticsEntries.length > 0 && (
+              <div className="mt-4 border border-border rounded-lg overflow-hidden">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="bg-muted/50">
+                      <TableHead>Test Name</TableHead>
+                      <TableHead>Test Group</TableHead>
+                      <TableHead>Sub Group</TableHead>
+                      <TableHead>Price</TableHead>
+                      <TableHead>Mem Disc</TableHead>
+                      <TableHead>Default Cut</TableHead>
+                      <TableHead className="w-12"></TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {diagnosticsEntries.map((entry) => (
+                      <TableRow key={entry.id}>
+                        <TableCell>{entry.testName}</TableCell>
+                        <TableCell className="capitalize">{entry.testGroup}</TableCell>
+                        <TableCell className="uppercase">{entry.subGroup}</TableCell>
+                        <TableCell>₹{entry.price}</TableCell>
+                        <TableCell>{entry.inMemDisc || "N/A"}</TableCell>
+                        <TableCell>{entry.defaultCut || "N/A"}</TableCell>
+                        <TableCell>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-destructive hover:text-destructive"
+                            onClick={() => removeDiagnosticsEntry(entry.id)}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
           </div>
 
           <Separator />
