@@ -1,73 +1,57 @@
-# Welcome to your Lovable project
+# Nexus LIMS — Laboratory Information Management
 
-## Project info
+A laboratory information management interface with patient/profile entry flows. The source includes patient search, new-profile creation, forms and dashboard layout components.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Features / current application areas
 
-## How can I edit this code?
+Create patient/profile records; search existing patients; structured patient forms; dashboard navigation and shared UI. Laboratory test, specimen and result workflows should be confirmed in the configured application before operational use.
 
-There are several ways of editing your application.
+## Technology stack
 
-**Use Lovable**
+React, TypeScript, Vite, Supabase integration, Tailwind CSS, Radix UI.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+## Getting started
 
-Changes made via Lovable will be committed automatically to this repo.
+### Prerequisites
 
-**Use your preferred IDE**
+- Node.js 20 or a compatible version required by the lockfile
+- npm
+- Git
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+### Install dependencies
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+```bash
+git clone https://github.com/Dev-raj3868/Nexus-LIMS.git
+cd Nexus-LIMS
+npm install
+```
 
-Follow these steps:
+### Start the development server
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```bash
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+### Create a production build
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```bash
+npm run build
+```
 
-**Use GitHub Codespaces**
+See the package manifest for exact scripts and version requirements.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Configuration and data protection
 
-## What technologies are used for this project?
+- Store API URLs and credentials in local environment variables or secure deployment settings.
+- Do not commit production secrets or real patient data.
+- Use synthetic/test records during development.
+- Enforce authentication, role-based authorization, auditability and appropriate privacy controls on the backend before using real clinical or laboratory records.
+- This project documentation is not a statement of regulatory certification or clinical validation.
 
-This project is built with:
+## License
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+All rights are reserved. See [LICENSE](./LICENSE) for viewing and evaluation restrictions.
 
-## How can I deploy this project?
+## Author
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+**Dev Raj** · [GitHub](https://github.com/Dev-raj3868)
